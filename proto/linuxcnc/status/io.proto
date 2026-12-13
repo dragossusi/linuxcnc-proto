@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package linuxcnc.status;
+
+import "proto/linuxcnc/status/common.proto";
+
+option java_package = "ro.dragossusi.proto.linuxcnc.status";
+option java_multiple_files = true;
+
+// Single entry from LinuxCNC's `stat.tool_table`.
+message ToolEntry {
+  int32 id = 1;
+  Position offset = 2;
+  double diameter = 3;
+  double front_angle = 4;
+  double back_angle = 5;
+  int32 orientation = 6;
+}
+
+message ToolStatus {
+  // Pocket index prepped for tool change, or -1 if none.
+  int32 pocket_prepared = 1;
+  // Tool number currently loaded in spindle, or 0 if none.
+  int32 tool_in_spindle = 2;
+  // Pocket number the loaded tool was retrieved from, or 0 if none.
+  int32 tool_from_pocket = 3;
+  // Full active tool table entries.
+  repeated ToolEntry tool_table = 4;
+}
+
+message CoolantStatus {
+  bool mist = 1;
+  bool flood = 2;
+}
+
+message AuxStatus {
+  bool estop = 1;
+}
+
+message LubeStatus {
+  bool on = 1;
+  // 0 = low, 1 = okay.
+  int32 level = 2;
+}
+
+message IoStatus {
+  ToolStatus tool_status = 1;
+  CoolantStatus coolant_status = 2;
+  AuxStatus aux_status = 3;
+  LubeStatus lube_status = 4;
+}

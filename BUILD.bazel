@@ -1,21 +1,38 @@
 package(default_visibility = ["//visibility:public"])
 
-# alias(
-#     name = "linuxcnc_proto",
-#     actual = "//proto/linuxcnc:linuxcnc_proto",
-# )
-#
+exports_files(["requirements.txt"])
+
+alias(
+    name = "linuxcnc_proto",
+    actual = "//proto/linuxcnc:linuxcnc_proto",
+)
+
+alias(
+    name = "linuxcnc_py_proto",
+    actual = "//proto/linuxcnc:linuxcnc_py_proto",
+)
+
+alias(
+    name = "linuxcnc_py_grpc",
+    actual = "//proto/linuxcnc:linuxcnc_py_grpc",
+)
+
 alias(
     name = "linuxcnc_cc_proto",
     actual = "//proto/linuxcnc:linuxcnc_cc_proto",
 )
 
 alias(
-    name = "linuxcnc_kt_proto",
-    actual = "//proto/linuxcnc:linuxcnc_kt_proto",
+    name = "linuxcnc_cc_grpc",
+    actual = "//proto/linuxcnc:linuxcnc_cc_grpc",
 )
 
 alias(
-    name = "linuxcnc_cc_grpc",
-    actual = "//proto/linuxcnc:linuxcnc_cc_grpc",
+    name = "linuxcnc_kt_proto",
+    actual = "//proto/linuxcnc/kt:linuxcnc_kt_proto",
+)
+
+alias(
+    name = "linuxcnc_kt_grpc",
+    actual = "//proto/linuxcnc/kt:linuxcnc_kt_grpc",
 )

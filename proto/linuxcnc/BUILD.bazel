@@ -1,32 +1,41 @@
 load("@grpc//bazel:cc_grpc_library.bzl", "cc_grpc_library")
-load("@grpc//bazel:grpc_build_system.bzl", "grpc_proto_library")
+load("@grpc//bazel:python_rules.bzl", "py_grpc_library")
 load("@protobuf//bazel:cc_proto_library.bzl", "cc_proto_library")
+load("@protobuf//bazel:py_proto_library.bzl", "py_proto_library")
 load("@rules_proto//proto:defs.bzl", "proto_library")
-load("@grpc_kotlin//:kt_jvm_grpc.bzl", "kt_jvm_grpc_library", "kt_jvm_proto_library")
 
 package(default_visibility = ["//visibility:public"])
 
-#proto
 proto_library(
     name = "linuxcnc_proto",
     srcs = ["linuxcnc.proto"],
     deps = [
         "//proto/linuxcnc/hal:component_proto",
         "//proto/linuxcnc/hal:pin_proto",
-        "//proto/linuxcnc/status/automode",
-        "//proto/linuxcnc/status/io",
-        "//proto/linuxcnc/status/jog",
-        "//proto/linuxcnc/status/message",
-        "//proto/linuxcnc/status/motion",
-        "//proto/linuxcnc/status/motion/mode",
-        "//proto/linuxcnc/status/task",
+        "//proto/linuxcnc/status:common_proto",
+        "//proto/linuxcnc/status:io_proto",
+        "//proto/linuxcnc/status:message_proto",
+        "//proto/linuxcnc/status:motion_proto",
+        "//proto/linuxcnc/status:task_proto",
     ],
 )
 
-# cc
+# Python
+py_proto_library(
+    name = "linuxcnc_py_proto",
+    deps = [":linuxcnc_proto"],
+)
+
+py_grpc_library(
+    name = "linuxcnc_py_grpc",
+    srcs = [":linuxcnc_proto"],
+    grpc_library = "@linuxcnc_proto_pip//grpcio",
+    deps = [":linuxcnc_py_proto"],
+)
+
+# C++
 cc_proto_library(
     name = "linuxcnc_cc_proto",
-    visibility = ["//visibility:public"],
     deps = [":linuxcnc_proto"],
 )
 
@@ -34,22 +43,5 @@ cc_grpc_library(
     name = "linuxcnc_cc_grpc",
     srcs = [":linuxcnc_proto"],
     grpc_only = True,
-    visibility = ["//visibility:public"],
-    deps = [
-        ":linuxcnc_cc_proto",
-    ],
-)
-
-# kt
-kt_jvm_proto_library(
-    name = "linuxcnc_kt_proto",
-    visibility = ["//visibility:public"],
-    deps = [":linuxcnc_proto"],
-)
-
-kt_jvm_grpc_library(
-    name = "linuxcnc_kt_grpc",
-    srcs = [":linuxcnc_proto"],
-    visibility = ["//visibility:public"],
-    deps = [":linuxcnc_kt_proto"],
+    deps = [":linuxcnc_cc_proto"],
 )

@@ -1,31 +1,38 @@
 syntax = "proto3";
 
-package linuxcnc;
+package linuxcnc.hal;
 
 option java_package = "ro.dragossusi.proto.linuxcnc.hal";
 option java_multiple_files = true;
 
 enum HalPinType {
-  TYPE_UNSPECIFIED = 0;
-  TYPE_UNINITIALIZED = 1;
-  TYPE_BIT = 2;
-  FLOAT = 3;
-  S32 = 4;
-  U32 = 5;
-  PORT = 6;
+  HAL_PIN_TYPE_UNSPECIFIED = 0;
+  HAL_PIN_TYPE_BIT = 1;
+  HAL_PIN_TYPE_FLOAT = 2;
+  HAL_PIN_TYPE_S32 = 3;
+  HAL_PIN_TYPE_U32 = 4;
 }
 
 enum HalPinDir {
-  DIR_UNSPECIFIED = 0;
-  IN = 1;
-  OUT = 2;
-  IO = 3;
+  HAL_PIN_DIR_UNSPECIFIED = 0;
+  HAL_PIN_DIR_IN = 1;
+  HAL_PIN_DIR_OUT = 2;
+  HAL_PIN_DIR_IO = 3;
+}
+
+message HalPinValue {
+  oneof value {
+    bool bit_value = 1;
+    double float_value = 2;
+    int32 s32_value = 3;
+    uint32 u32_value = 4;
+  }
 }
 
 message HalPin {
   string name = 1;
-  HalPinType type = 2;
-  HalPinDir dir = 3;
-  int32 component_id = 4;
-  string component_name = 5;
+  string component_name = 2;
+  HalPinType type = 3;
+  HalPinDir dir = 4;
+  HalPinValue value = 5;
 }

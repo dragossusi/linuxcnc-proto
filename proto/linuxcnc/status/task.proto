@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package linuxcnc.status;
+
+import "proto/linuxcnc/status/common.proto";
+
+option java_package = "ro.dragossusi.proto.linuxcnc.status";
+option java_multiple_files = true;
+
+enum TaskMode {
+  TASK_MODE_UNSPECIFIED = 0;
+  TASK_MODE_MANUAL = 1;
+  TASK_MODE_AUTO = 2;
+  TASK_MODE_MDI = 3;
+}
+
+enum TaskState {
+  TASK_STATE_UNSPECIFIED = 0;
+  TASK_STATE_ESTOP = 1;
+  TASK_STATE_ESTOP_RESET = 2;
+  TASK_STATE_OFF = 3;
+  TASK_STATE_ON = 4;
+}
+
+enum TaskExecState {
+  TASK_EXEC_STATE_UNSPECIFIED = 0;
+  TASK_EXEC_STATE_ERROR = 1;
+  TASK_EXEC_STATE_DONE = 2;
+  TASK_EXEC_STATE_WAITING_FOR_MOTION = 3;
+  TASK_EXEC_STATE_WAITING_FOR_MOTION_QUEUE = 4;
+  TASK_EXEC_STATE_WAITING_FOR_IO = 5;
+  TASK_EXEC_STATE_WAITING_FOR_MOTION_AND_IO = 6;
+  TASK_EXEC_STATE_WAITING_FOR_DELAY = 7;
+  TASK_EXEC_STATE_WAITING_FOR_SYSTEM_CMD = 8;
+  TASK_EXEC_STATE_WAITING_FOR_SPINDLE_ORIENTATION = 9;
+}
+
+enum InterpreterState {
+  INTERPRETER_STATE_UNSPECIFIED = 0;
+  INTERPRETER_STATE_IDLE = 1;
+  INTERPRETER_STATE_READING = 2;
+  INTERPRETER_STATE_PAUSED = 3;
+  INTERPRETER_STATE_WAITING = 4;
+}
+
+enum AutoMode {
+  AUTO_MODE_UNSPECIFIED = 0;
+  AUTO_MODE_RUN = 1;
+  AUTO_MODE_PAUSE = 2;
+  AUTO_MODE_RESUME = 3;
+  AUTO_MODE_STEP = 4;
+  AUTO_MODE_REVERSE = 5;
+  AUTO_MODE_FORWARD = 6;
+}
+
+// Active G- and M-codes reported by LinuxCNC.
+// G-codes are raw LinuxCNC integer codes scaled by 10 (e.g. G54 = 540, G92.1 = 921; -1 = inactive).
+// M-codes are raw LinuxCNC integer codes (-1 = inactive).
+message ActiveCodes {
+  repeated int32 g_codes = 1;
+  repeated int32 m_codes = 2;
+}
+
+message TaskStatus {
+  TaskMode task_mode = 1;
+  TaskState task_state = 2;
+  TaskExecState exec_state = 3;
+  InterpreterState interpreter_state = 4;
+  // Current subroutine call level (0 if not in a subroutine).
+  int32 subroutine_call_level = 5;
+  // Source line motion is currently executing (may lag interpreter).
+  int32 motion_line = 6;
+  // Current line number.
+  int32 current_line = 7;
+  // Source line interpreter has read ahead to.
+  int32 read_line = 8;
+  // True when optional stop (M1) is enabled.
+  bool optional_stop_enabled = 9;
+  // True when block delete ('/') is enabled.
+  bool block_delete_enabled = 10;
+  // True if a digital input wait timed out.
+  bool digital_input_timeout = 11;
+  string loaded_file = 12;
+  string command = 13;
+  // Active G5x work coordinate offset in user units.
+  Position g5x_offset = 14;
+  int32 g5x_index = 15;
+  Position g92_offset = 16;
+  double rotation_xy = 17;
+  Position tool_offset = 18;
+  ActiveCodes active_codes = 19;
+  // Interpreter active settings: [sequence_number, feed_rate, spindle_speed, ...].
+  repeated double active_settings = 20;
+  LengthUnit program_units = 21;
+  int32 interpreter_error_code = 22;
+  bool task_paused = 23;
+  // Remaining dwell/wait time in seconds (e.g. G4, M66).
+  double delay_left = 24;
+  // Number of queued MDI commands waiting to execute.
+  int32 mdi_input_queue = 25;
+  // Active LinuxCNC INI configuration path.
+  string ini_filename = 26;
+  int32 echo_serial_number = 27;
+  CommandResult command_state = 28;
+}

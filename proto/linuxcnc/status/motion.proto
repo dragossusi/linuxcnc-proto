@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package linuxcnc.status;
+
+import "proto/linuxcnc/status/common.proto";
+
+option java_package = "ro.dragossusi.proto.linuxcnc.status";
+option java_multiple_files = true;
+
+enum TrajectoryMode {
+  TRAJECTORY_MODE_UNSPECIFIED = 0;
+  // Independent joint-space motion.
+  TRAJECTORY_MODE_FREE = 1;
+  // Coordinated Cartesian motion.
+  TRAJECTORY_MODE_COORD = 2;
+  // Teleop world-coordinate jogging motion.
+  TRAJECTORY_MODE_TELEOP = 3;
+}
+
+enum MotionMode {
+  MOTION_MODE_UNSPECIFIED = 0;
+  MOTION_MODE_JOINT = 1;
+  MOTION_MODE_TELEOP = 2;
+}
+
+enum JogMode {
+  JOG_MODE_UNSPECIFIED = 0;
+  JOG_MODE_AXIS = 1;
+  JOG_MODE_JOINT = 2;
+}
+
+enum JointType {
+  JOINT_TYPE_UNSPECIFIED = 0;
+  JOINT_TYPE_LINEAR = 1;
+  JOINT_TYPE_ANGULAR = 2;
+}
+
+enum SpindleDirection {
+  SPINDLE_DIRECTION_UNSPECIFIED = 0;
+  SPINDLE_DIRECTION_STOPPED = 1;
+  SPINDLE_DIRECTION_FORWARD = 2;
+  SPINDLE_DIRECTION_REVERSE = 3;
+}
+
+message TrajectoryStatus {
+  // Machine units per mm.
+  double linear_units = 1;
+  // Machine units per degree.
+  double angular_units = 2;
+  // Trajectory cycle time in seconds.
+  double cycle_time = 3;
+  int32 joints = 4;
+  int32 spindles = 5;
+  // Bitmask of configured Cartesian axes (bit 0 = X .. bit 8 = W).
+  int32 axis_mask = 6;
+  TrajectoryMode mode = 7;
+  bool enabled = 8;
+  bool in_position = 9;
+  int32 queue = 10;
+  int32 active_queue = 11;
+  bool queue_full = 12;
+  int32 motion_id = 13;
+  bool paused = 14;
+  // Feed override scale factor (1.0 = 100%).
+  double feed_scale = 15;
+  // Rapid override scale factor (1.0 = 100%).
+  double rapid_scale = 16;
+  // Commanded Cartesian position.
+  Position position = 17;
+  // Actual feedback Cartesian position.
+  Position actual_position = 18;
+  double velocity = 19;
+  double acceleration = 20;
+  double max_velocity = 21;
+  double max_acceleration = 22;
+  Position probed_position = 23;
+  bool probe_tripped = 24;
+  bool probing = 25;
+  int32 probe_val = 26;
+  int32 kinematics_type = 27;
+  int32 motion_type = 28;
+  double distance_to_go = 29;
+  Position dtg = 30;
+  double current_vel = 31;
+  bool feed_override_enabled = 32;
+  bool adaptive_feed_enabled = 33;
+  bool feed_hold_enabled = 34;
+}
+
+message JointStatus {
+  JointType joint_type = 1;
+  double units = 2;
+  double backlash = 3;
+  double min_position_limit = 4;
+  double max_position_limit = 5;
+  double min_following_error = 6;
+  double max_following_error = 7;
+  double current_following_error = 8;
+  double current_following_error_high_mark = 9;
+  double commanded_output_position = 10;
+  double current_input_position = 11;
+  double current_velocity = 12;
+  bool in_position = 13;
+  bool homing = 14;
+  bool homed = 15;
+  bool amp_fault = 16;
+  bool enabled = 17;
+  bool min_soft_limit_exceeded = 18;
+  bool max_soft_limit_exceeded = 19;
+  bool min_hard_limit_exceeded = 20;
+  bool max_hard_limit_exceeded = 21;
+  bool overriding_limits = 22;
+}
+
+message AxisStatus {
+  double min_position_limit = 1;
+  double max_position_limit = 2;
+  double velocity = 3;
+}
+
+message SpindleStatus {
+  // Spindle speed in RPM.
+  double speed = 1;
+  // Spindle override scale factor (1.0 = 100%).
+  double override = 2;
+  SpindleDirection direction = 3;
+  bool brake = 4;
+  bool enabled = 5;
+  int32 orient_state = 6;
+  int32 orient_fault = 7;
+  bool override_enabled = 8;
+  bool homed = 9;
+}
+
+message MotionStatus {
+  TrajectoryStatus trajectory_status = 1;
+  repeated JointStatus joint_status = 2;
+  repeated AxisStatus axis_status = 3;
+  repeated SpindleStatus spindle_status = 4;
+  repeated int32 synch_di = 5;
+  repeated int32 synch_do = 6;
+  repeated double analog_input = 7;
+  repeated double analog_output = 8;
+  repeated int32 misc_error = 9;
+  int32 debug = 10;
+  int32 num_extra_joints = 11;
+}

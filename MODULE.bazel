@@ -1,19 +1,38 @@
 module(
     name = "linuxcnc_proto",
-    version = "0.0.1"
+    version = "0.1.0",
 )
 
-bazel_dep(name = "protobuf", version = "33.1")
+bazel_dep(name = "protobuf", version = "37.0")
+bazel_dep(name = "grpc", version = "1.86.0")
+bazel_dep(name = "rules_cc", version = "0.2.30")
 bazel_dep(name = "rules_proto", version = "7.1.0")
-bazel_dep(name = "rules_kotlin", version = "2.2.0")
+bazel_dep(name = "rules_python", version = "2.5.2")
+
+# Kotlin / Java proto targets (isolated under //proto/linuxcnc/kt).
+bazel_dep(name = "rules_kotlin", version = "2.3.20")
 bazel_dep(name = "rules_jvm_external", version = "6.9")
 bazel_dep(name = "grpc_kotlin", version = "1.5.0")
-bazel_dep(name = "grpc", version = "1.76.0")
+bazel_dep(name = "grpc-java", version = "1.84.0")
+bazel_dep(name = "rules_android", version = "0.8.2")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.13",
+)
+use_repo(python, "python_3_13")
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    hub_name = "linuxcnc_proto_pip",
+    python_version = "3.13",
+    requirements_lock = "//:requirements.txt",
+)
+use_repo(pip, "linuxcnc_proto_pip")
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
-    # Rerun whenever adding new artifacts.
-    # $ REPIN=1 bazelisk run @maven//:pin
     artifacts = [
         "com.google.truth:truth:1.4.4",
         "junit:junit:4.13.2",

@@ -4,5 +4,8 @@ try-import %workspace%/user.bazelrc
 # set c++17
 build --action_env=BAZEL_CXXOPTS="-std=c++17"
 
-# enable clang
-build --repo_env=CC=clang
+# Use explicit __init__.py / PEP 420 namespace packages
+build --incompatible_default_to_explicit_init_py
+
+# Optional: build with clang when installed
+build:clang --repo_env=CC=clang

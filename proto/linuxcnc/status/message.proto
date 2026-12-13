@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package linuxcnc.status;
+
+option java_package = "ro.dragossusi.proto.linuxcnc.status";
+option java_multiple_files = true;
+
+enum MessageType {
+  MESSAGE_TYPE_UNSPECIFIED = 0;
+  MESSAGE_TYPE_NML_ERROR = 1;
+  MESSAGE_TYPE_NML_TEXT = 2;
+  MESSAGE_TYPE_NML_DISPLAY = 3;
+  MESSAGE_TYPE_COMMAND_LOG = 4;
+  MESSAGE_TYPE_OPERATOR_ERROR = 5;
+  MESSAGE_TYPE_OPERATOR_TEXT = 6;
+  MESSAGE_TYPE_OPERATOR_DISPLAY = 7;
+}
+
+message SystemMessage {
+  string message = 1;
+  MessageType type = 2;
+  int64 timestamp_millis = 3;
+}

@@ -1,0 +1,14 @@
+load("@grpc_kotlin//:kt_jvm_grpc.bzl", "kt_jvm_grpc_library", "kt_jvm_proto_library")
+
+package(default_visibility = ["//visibility:public"])
+
+kt_jvm_proto_library(
+    name = "linuxcnc_kt_proto",
+    deps = ["//proto/linuxcnc:linuxcnc_proto"],
+)
+
+kt_jvm_grpc_library(
+    name = "linuxcnc_kt_grpc",
+    srcs = ["//proto/linuxcnc:linuxcnc_proto"],
+    deps = [":linuxcnc_kt_proto"],
+)

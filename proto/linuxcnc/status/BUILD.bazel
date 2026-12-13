@@ -1,35 +1,83 @@
 load("@protobuf//bazel:cc_proto_library.bzl", "cc_proto_library")
+load("@protobuf//bazel:py_proto_library.bzl", "py_proto_library")
 load("@rules_proto//proto:defs.bzl", "proto_library")
-load("@grpc_kotlin//:kt_jvm_grpc.bzl", "kt_jvm_proto_library")
 
 package(default_visibility = ["//visibility:public"])
 
 proto_library(
-    name = "length_unit_proto",
-    srcs = ["length_unit.proto"],
+    name = "common_proto",
+    srcs = ["common.proto"],
 )
 
 proto_library(
-    name = "position_proto",
-    srcs = ["position.proto"],
+    name = "task_proto",
+    srcs = ["task.proto"],
+    deps = [":common_proto"],
+)
+
+proto_library(
+    name = "io_proto",
+    srcs = ["io.proto"],
+    deps = [":common_proto"],
+)
+
+proto_library(
+    name = "motion_proto",
+    srcs = ["motion.proto"],
+    deps = [":common_proto"],
+)
+
+proto_library(
+    name = "message_proto",
+    srcs = ["message.proto"],
+)
+
+py_proto_library(
+    name = "common_py_proto",
+    deps = [":common_proto"],
+)
+
+py_proto_library(
+    name = "task_py_proto",
+    deps = [":task_proto"],
+)
+
+py_proto_library(
+    name = "io_py_proto",
+    deps = [":io_proto"],
+)
+
+py_proto_library(
+    name = "motion_py_proto",
+    deps = [":motion_proto"],
+)
+
+py_proto_library(
+    name = "message_py_proto",
+    deps = [":message_proto"],
 )
 
 cc_proto_library(
-    name = "length_unit_cc_proto",
-    deps = [":length_unit_proto"],
+    name = "common_cc_proto",
+    deps = [":common_proto"],
 )
 
 cc_proto_library(
-    name = "position_cc_proto",
-    deps = [":position_proto"],
+    name = "task_cc_proto",
+    deps = [":task_proto"],
 )
 
-kt_jvm_proto_library(
-    name = "length_unit_kt_proto",
-    deps = [":length_unit_proto"],
+cc_proto_library(
+    name = "io_cc_proto",
+    deps = [":io_proto"],
 )
 
-kt_jvm_proto_library(
-    name = "position_kt_proto",
-    deps = [":position_proto"],
+cc_proto_library(
+    name = "motion_cc_proto",
+    deps = [":motion_proto"],
+)
+
+cc_proto_library(
+    name = "message_cc_proto",
+    deps = [":message_proto"],
 )

@@ -1,21 +1,26 @@
 load("@protobuf//bazel:cc_proto_library.bzl", "cc_proto_library")
+load("@protobuf//bazel:py_proto_library.bzl", "py_proto_library")
 load("@rules_proto//proto:defs.bzl", "proto_library")
-load("@grpc_kotlin//:kt_jvm_grpc.bzl", "kt_jvm_proto_library")
 
 package(default_visibility = ["//visibility:public"])
-
-proto_library(
-    name = "pin_proto",
-    srcs = ["pin.proto"],
-)
 
 proto_library(
     name = "component_proto",
     srcs = ["component.proto"],
 )
 
-cc_proto_library(
-    name = "pin_cc_proto",
+proto_library(
+    name = "pin_proto",
+    srcs = ["pin.proto"],
+)
+
+py_proto_library(
+    name = "component_py_proto",
+    deps = [":component_proto"],
+)
+
+py_proto_library(
+    name = "pin_py_proto",
     deps = [":pin_proto"],
 )
 
@@ -24,12 +29,7 @@ cc_proto_library(
     deps = [":component_proto"],
 )
 
-kt_jvm_proto_library(
-    name = "pin_kt_proto",
+cc_proto_library(
+    name = "pin_cc_proto",
     deps = [":pin_proto"],
-)
-
-kt_jvm_proto_library(
-    name = "component_kt_proto",
-    deps = [":component_proto"],
 )
