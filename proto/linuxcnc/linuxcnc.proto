@@ -4,6 +4,7 @@ package linuxcnc;
 
 import "proto/linuxcnc/hal/component.proto";
 import "proto/linuxcnc/hal/pin.proto";
+import "proto/linuxcnc/preview/scene_2d.proto";
 import "proto/linuxcnc/status/common.proto";
 import "proto/linuxcnc/status/io.proto";
 import "proto/linuxcnc/status/message.proto";
@@ -81,6 +82,9 @@ service LinuxCnc {
   rpc SetToolOffset(SetToolOffsetRequest) returns (SendCommandResponse);
   rpc SetDigitalOutput(SetDigitalOutputRequest) returns (SendCommandResponse);
   rpc SetAnalogOutput(SetAnalogOutputRequest) returns (SendCommandResponse);
+
+  // G-code 2D preview
+  rpc PreviewGCode(PreviewGCodeRequest) returns (preview.Scene2D);
 }
 
 // ---- Status ----
@@ -340,4 +344,18 @@ message SetDigitalOutputRequest {
 message SetAnalogOutputRequest {
   int32 index = 1;
   double value = 2;
+}
+
+// ---- G-code 2D Preview ----
+
+message PreviewGCodeRequest {
+  oneof source {
+    string file_path = 1;
+    // Raw G-code program content (e.g., for previewing unsaved conversational cycles).
+    string gcode_content = 2;
+  }
+  // Target 2D projection plane (defaults to PLANE_XZ for lathe if unspecified).
+  preview.Plane plane = 3;
+  // When true, apply active G5x/G92/tool offsets from the running LinuxCNC state.
+  bool apply_active_offsets = 4;
 }

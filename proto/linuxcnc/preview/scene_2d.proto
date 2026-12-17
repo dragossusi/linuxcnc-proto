@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package linuxcnc.preview;
+
+import "proto/linuxcnc/status/common.proto";
+
+option java_package = "ro.dragossusi.proto.linuxcnc.preview";
+option java_multiple_files = true;
+
+enum Plane {
+  PLANE_UNSPECIFIED = 0;
+  // G17 (mill: x=X, y=Y).
+  PLANE_XY = 1;
+  // G18 (lathe: x=X, y=Z).
+  PLANE_XZ = 2;
+  // G19 (x=Y, y=Z).
+  PLANE_YZ = 3;
+}
+
+enum MoveType {
+  MOVE_TYPE_UNSPECIFIED = 0;
+  // G0 rapid traverse.
+  MOVE_TYPE_TRAVERSE = 1;
+  // G1 / G2 / G3 cutting feed.
+  MOVE_TYPE_FEED = 2;
+  // G33 / G76 spindle-synchronized threading / rigid tap.
+  MOVE_TYPE_THREADING = 3;
+  // G38.x probe move.
+  MOVE_TYPE_PROBE = 4;
+}
+
+message Point2D {
+  double x = 1;
+  double y = 2;
+}
+
+message Bounds2D {
+  double min_x = 1;
+  double max_x = 2;
+  double min_y = 3;
+  double max_y = 4;
+}
+
+message Line2D {
+  Point2D start = 1;
+  Point2D end = 2;
+}
+
+message Arc2D {
+  Point2D start = 1;
+  Point2D end = 2;
+  Point2D center = 3;
+  double radius = 4;
+  // Angles in radians on the 2D plane: atan2(y - cy, x - cx).
+  double start_angle_rad = 5;
+  // Signed sweep angle in radians (positive = CCW, negative = CW).
+  double sweep_angle_rad = 6;
+}
+
+message PathPrimitive {
+  // 1-based source .ngc line number.
+  uint32 line_number = 1;
+  MoveType move_type = 2;
+  int32 tool_number = 3;
+  oneof geometry {
+    Line2D line = 4;
+    Arc2D arc = 5;
+  }
+}
+
+message ParseDiagnostic {
+  uint32 line_number = 1;
+  string message = 2;
+  bool is_error = 3;
+}
+
+message Scene2D {
+  Plane plane = 1;
+  status.LengthUnit units = 2;
+  Bounds2D bounds = 3;
+  repeated PathPrimitive primitives = 4;
+  repeated ParseDiagnostic diagnostics = 5;
+}

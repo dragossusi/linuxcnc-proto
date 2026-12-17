@@ -12,6 +12,7 @@ proto_library(
     deps = [
         "//proto/linuxcnc/hal:component_proto",
         "//proto/linuxcnc/hal:pin_proto",
+        "//proto/linuxcnc/preview:scene_2d_proto",
         "//proto/linuxcnc/status:common_proto",
         "//proto/linuxcnc/status:io_proto",
         "//proto/linuxcnc/status:message_proto",
